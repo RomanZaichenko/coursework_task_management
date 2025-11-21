@@ -216,6 +216,16 @@
         "build": {
           "buildTransitive/net8.0/_._": {}
         }
+      },
+      "Core/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Core.dll": {}
+        }
       }
     }
   },
@@ -586,10 +596,16 @@
         "system.diagnostics.diagnosticsource.nuspec",
         "useSharedDesignerContext.txt"
       ]
+    },
+    "Core/1.0.0": {
+      "type": "project",
+      "path": "../Core/Core.csproj",
+      "msbuildProject": "../Core/Core.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net8.0": [
+      "Core >= 1.0.0",
       "Microsoft.EntityFrameworkCore >= 9.0.0"
     ]
   },
@@ -625,7 +641,11 @@
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "C:\\Users\\Roman\\Source\\Repos\\coursework_task_management\\Core\\Core.csproj": {
+              "projectPath": "C:\\Users\\Roman\\Source\\Repos\\coursework_task_management\\Core\\Core.csproj"
+            }
+          }
         }
       },
       "warningProperties": {

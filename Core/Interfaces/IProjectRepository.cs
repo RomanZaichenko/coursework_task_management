@@ -9,8 +9,9 @@ namespace Core.Interfaces
 {
   public interface IProjectRepository
   {
-    Task<Project?> GetByIdAsync(Guid id);
-    Task AddAsync(Project project);
+    Task<Project> GetByIdAsync(Guid id);
+    Task<IEnumerable<Project>> GetAllAsync();
+    Task<Project> CreateAsync(Project project);
     Task UpdateAsync(Project project);
     Task DeleteAsync(Guid id);
   }

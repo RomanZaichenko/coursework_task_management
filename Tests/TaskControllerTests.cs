@@ -5,14 +5,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using System.Security.Claims;
-using Xunit;
+
 
 public class TaskControllerTests
 {
   private readonly Mock<ITaskService> _serviceMock;
   private readonly TaskController _controller;
 
-  // Зберігаємо фіксовані ID для тестів
   private readonly Guid _userId;
   private readonly Guid _projectId;
 
@@ -21,7 +20,6 @@ public class TaskControllerTests
     _serviceMock = new Mock<ITaskService>();
     _controller = new TaskController(_serviceMock.Object);
 
-    // 1. Налаштування фейкового користувача (Context)
     _userId = Guid.NewGuid();
     _projectId = Guid.NewGuid();
 
@@ -37,7 +35,7 @@ public class TaskControllerTests
   }
 
   // ======================================================
-  // GET TASKS (GetTasksAsync)
+  // GET ALL
   // ======================================================
   [Fact]
   public async Task GetAll_ReturnsOk_WithList()
@@ -48,12 +46,10 @@ public class TaskControllerTests
             new TaskItem { Id = Guid.NewGuid(), Title = "Test Task" }
         };
 
-    // Налаштовуємо мок під конкретний ProjectId
     _serviceMock.Setup(s => s.GetTasksAsync(_projectId))
                 .ReturnsAsync(expectedTasks);
 
     // Act
-    // Припускаємо, що метод контролера приймає projectId
     var result = await _controller.GetAll(_projectId);
 
     // Assert
@@ -62,8 +58,24 @@ public class TaskControllerTests
     Assert.Single(returnTasks);
   }
 
+  [Fact]
+  public async Task GetAll_ReturnsOk_WhenListIsEmpty()
+  {
+    // Arrange
+    _serviceMock.Setup(s => s.GetTasksAsync(_projectId))
+                .ReturnsAsync(new List<TaskItem>());
+
+    // Act
+    var result = await _controller.GetAll(_projectId);
+
+    // Assert
+    var okResult = Assert.IsType<OkObjectResult>(result);
+    var returnTasks = Assert.IsAssignableFrom<IEnumerable<TaskItem>>(okResult.Value);
+    Assert.Empty(returnTasks);
+  }
+
   // ======================================================
-  // GET BY ID (GetTaskByIdAsync)
+  // GET BY ID
   // ======================================================
   [Fact]
   public async Task Get_ReturnsOk_WhenFound()
@@ -89,7 +101,6 @@ public class TaskControllerTests
   {
     // Arrange
     var taskId = Guid.NewGuid();
-
     _serviceMock.Setup(s => s.GetTaskByIdAsync(_projectId, taskId))
                 .ReturnsAsync((TaskItem?)null);
 
@@ -101,7 +112,7 @@ public class TaskControllerTests
   }
 
   // ======================================================
-  // CREATE (CreateTaskAsync)
+  // CREATE
   // ======================================================
   [Fact]
   public async Task Create_ReturnsCreated_WhenValid()
@@ -110,7 +121,6 @@ public class TaskControllerTests
     var inputTask = new TaskItem { Title = "New Task" };
     var createdTask = new TaskItem { Id = Guid.NewGuid(), Title = "New Task" };
 
-    // Mock очікує передачу correct userId, який ми задали в конструкторі
     _serviceMock.Setup(s => s.CreateTaskAsync(_projectId, inputTask, _userId))
                 .ReturnsAsync(createdTask);
 
@@ -119,35 +129,94 @@ public class TaskControllerTests
 
     // Assert
     var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+
+    if (createdResult.RouteValues?.ContainsKey("projectId") == true)
+    {
+      Assert.Equal(_projectId, createdResult.RouteValues["projectId"]);
+    }
+
+    Assert.True(createdResult.RouteValues?.ContainsKey("id"), "RouteValues does not contain key 'id'");
     Assert.Equal(createdTask.Id, createdResult.RouteValues?["id"]);
   }
 
+  [Fact]
+  public async Task Create_ReturnsBadRequest_WhenServiceThrowsArgumentException()
+  {
+    // Arrange
+    var invalidTask = new TaskItem { Title = "" };
+    var errorMessage = "Title cannot be empty";
+
+    _serviceMock.Setup(s => s.CreateTaskAsync(_projectId, invalidTask, _userId))
+                .ThrowsAsync(new ArgumentException(errorMessage));
+
+    // Act
+    var result = await _controller.Create(_projectId, invalidTask);
+
+    // Assert
+    var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+    Assert.Equal(errorMessage, badRequestResult.Value);
+  }
+
   // ======================================================
-  // CHANGE STATUS (ChangeStatusAsync)
+  // CHANGE STATUS
   // ======================================================
   [Fact]
-  public async Task ChangeStatus_ReturnsNoContent()
+  public async Task ChangeStatus_ReturnsNoContent_WhenSuccess()
   {
     // Arrange
     var taskId = Guid.NewGuid();
-    var newStatus = Core.Models.TaskStatus.InProgress; // Приклад enum
+    var newStatus = Core.Models.TaskStatus.InProgress;
 
     _serviceMock.Setup(s => s.ChangeStatusAsync(_projectId, taskId, newStatus, _userId))
                 .Returns(Task.CompletedTask);
 
     // Act
-    // Припускаємо, що метод контролера називається UpdateStatus або ChangeStatus
     var result = await _controller.ChangeStatus(_projectId, taskId, newStatus);
 
     // Assert
     Assert.IsType<NoContentResult>(result);
   }
 
+  [Fact]
+  public async Task ChangeStatus_ReturnsNotFound_WhenTaskDoesNotExist()
+  {
+    // Arrange
+    var taskId = Guid.NewGuid();
+    var newStatus = Core.Models.TaskStatus.Done;
+
+    _serviceMock.Setup(s => s.ChangeStatusAsync(_projectId, taskId, newStatus, _userId))
+                .ThrowsAsync(new KeyNotFoundException());
+
+    // Act
+    var result = await _controller.ChangeStatus(_projectId, taskId, newStatus);
+
+    // Assert
+    Assert.IsType<NotFoundResult>(result);
+  }
+
+  [Fact]
+  public async Task ChangeStatus_ThrowsException_WhenServiceThrowsArgumentException()
+  {
+    // Arrange
+    var taskId = Guid.NewGuid();
+    var newStatus = Core.Models.TaskStatus.ToDo;
+
+    _serviceMock.Setup(s => s.ChangeStatusAsync(_projectId, taskId, newStatus, _userId))
+                .ThrowsAsync(new ArgumentException("Invalid status transition"));
+
+    // Act
+    var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+        _controller.ChangeStatus(_projectId, taskId, newStatus));
+
+    //Assert
+    Assert.Equal("Invalid status transition", exception.Message);
+  }
+
   // ======================================================
-  // DELETE (DeleteTaskAsync)
+  // DELETE
   // ======================================================
   [Fact]
-  public async Task Delete_ReturnsNoContent()
+  public async Task Delete_ReturnsNoContent_WhenSuccess()
   {
     // Arrange
     var taskId = Guid.NewGuid();
@@ -160,5 +229,21 @@ public class TaskControllerTests
 
     // Assert
     Assert.IsType<NoContentResult>(result);
+  }
+
+  [Fact]
+  public async Task Delete_ReturnsNotFound_WhenTaskDoesNotExist()
+  {
+    // Arrange
+    var taskId = Guid.NewGuid();
+
+    _serviceMock.Setup(s => s.DeleteTaskAsync(_projectId, taskId, _userId))
+                .ThrowsAsync(new KeyNotFoundException());
+
+    // Act
+    var result = await _controller.Delete(_projectId, taskId);
+
+    // Assert
+    Assert.IsType<NotFoundResult>(result);
   }
 }

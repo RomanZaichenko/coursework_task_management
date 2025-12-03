@@ -2,7 +2,7 @@ using Core.Interfaces;
 using Core.Models;
 using Core.Services;
 using Moq;
-using Xunit;
+
 
 public class TaskServiceTests
 {
@@ -22,7 +22,6 @@ public class TaskServiceTests
   public async Task GetAllAsync_ReturnsList()
   {
     // Arrange
-    // Використовуємо Guid.NewGuid() для створення реального ID
     var expectedId = Guid.NewGuid();
     var expectedTasks = new List<TaskItem>
         {
@@ -37,7 +36,6 @@ public class TaskServiceTests
 
     // Assert
     Assert.Single(result);
-    // Порівнюємо Guid коректно
     Assert.Equal(expectedId, result.First().Id);
   }
 
@@ -101,7 +99,6 @@ public class TaskServiceTests
     // Arrange
     var newTaskInput = new TaskItem { Title = "New" };
 
-    // Симулюємо, що база даних присвоїла новий GUID
     var expectedId = Guid.NewGuid();
     var createdTask = new TaskItem { Id = expectedId, Title = "New" };
 
@@ -112,7 +109,6 @@ public class TaskServiceTests
     var result = await _service.CreateAsync(newTaskInput);
 
     // Assert
-    // Перевіряємо, що ID не пустий і відповідає тому, що повернув репозиторій
     Assert.NotEqual(Guid.Empty, result.Id);
     Assert.Equal(expectedId, result.Id);
     Assert.Equal("New", result.Title);

@@ -1,0 +1,5 @@
+C:\Users\Roman\Source\Repos\coursework_task_management\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Roman\Source\Repos\coursework_task_management\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\Roman\Source\Repos\coursework_task_management\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\Core\obj\Debug\net8.0\Core.sourcelink.json

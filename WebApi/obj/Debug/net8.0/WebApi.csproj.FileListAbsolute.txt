@@ -1,0 +1,8 @@
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.csproj.AssemblyReference.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.AssemblyInfoInputs.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.AssemblyInfo.cs
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.csproj.CoreCompileInputs.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Roman\Source\Repos\coursework_task_management\WebApi\obj\Debug\net8.0\WebApi.sourcelink.json
